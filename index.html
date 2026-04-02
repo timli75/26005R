@@ -1444,8 +1444,7 @@
         // Initialize default view
         navTo('intro');
 
-        // ================= AI ASSISTANT LOGIC (Gemini API) =================
-        const apiKey = "";
+        // ================= AI ASSISTANT LOGIC (Gemini API via Netlify Functions) =================
         
         function toggleAiModal() {
             const modal = document.getElementById('ai-modal');
@@ -1519,11 +1518,11 @@
             3. 使用適當的 Markdown 標題 (##, ###) 與重點粗體 (**text**) 進行排版，讓報告清晰易讀。
             4. 結語請引導他們點擊我們網站下方的「聯絡優惠」來預約實體會議。`;
 
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const apiUrl = `/api/chat`;
             
             const payload = {
-                contents: [{ parts: [{ text: userPrompt }] }],
-                systemInstruction: { parts: [{ text: systemInstruction }] }
+                prompt: userPrompt,
+                systemInstruction: systemInstruction
             };
 
             const fetchWithRetry = async (url, options, retries = 5) => {
@@ -1548,7 +1547,7 @@
                     body: JSON.stringify(payload)
                 });
 
-                const textResponse = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                const textResponse = data.response;
                 if (textResponse) {
                     loadingEl.classList.add('hidden');
                     loadingEl.classList.remove('flex');
